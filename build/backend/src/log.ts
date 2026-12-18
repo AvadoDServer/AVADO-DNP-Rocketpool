@@ -50,3 +50,9 @@ export function createLogger(sink: LogSink = defaultSink): Logger {
     error: (m) => write("error", m),
   };
 }
+
+export const silentLogger: Logger = { info() {}, warn() {}, error() {} };
+
+export function errorMessage(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}

@@ -20,12 +20,16 @@ ARG CLIENT_UI_SOURCE=git
 ########## Rocket Pool UI (https://github.com/AvadoDServer/AVADO-Client-UI)
 # Static files only, so this stage runs on the build host's platform.
 FROM ${NODE_SLIM_IMAGE} AS ui-git
-ARG CLIENT_UI_VERSION=v0.5.1
+# A commit or a tag. This commit is 0.5.1 plus "the page works on https too"
+# (branch https-pages, 0.5.2).
+ARG CLIENT_UI_VERSION=35d071092279667bb56a602408cb4c98a5fc919e
 ARG CLIENT_UI_REPO=https://github.com/AvadoDServer/AVADO-Client-UI
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
-RUN git clone --depth 1 --branch ${CLIENT_UI_VERSION} ${CLIENT_UI_REPO} /ui
+RUN git init -q /ui && cd /ui \
+    && git fetch -q --depth 1 ${CLIENT_UI_REPO} ${CLIENT_UI_VERSION} \
+    && git checkout -q FETCH_HEAD
 WORKDIR /ui
 RUN yarn install --frozen-lockfile && yarn build:rocketpool
 
