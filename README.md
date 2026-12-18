@@ -15,6 +15,7 @@ mode, a small Node backend (`build/backend`) and the Rocket Pool app of
 | Port | Where | What |
 |---|---|---|
 | 80 | container | The backend: the UI at `/`, the package API at `/api/avado/*`, and an allow-listed proxy to Smartnode at `/api/sn/*`. The UI opens at http://rocketpool.my.ava.do. |
+| 443 | container | The same as port 80 on https://rocketpool.my.ava.do, once the box has its `*.my.ava.do` certificate (`build/backend/src/https.ts`). |
 | 8280 | `127.0.0.1` inside the container only | Smartnode's HTTP API. Only the backend talks to it, with the token from `api-tokens.json`. |
 
 Nothing listens on 9999 any more (0.0.106's API). No other package uses it.
@@ -91,8 +92,8 @@ Re-installing 1.0 later makes a new backup only if the wallet changed in the mea
   on (`TEKU_SAFE_IMPORT_VERSION` in `build/backend/src/reconcile/clients.ts`), because older Teku logs
   the keystore and password of a failed import. With an older Teku, new megapool keys wait in
   "client-update-needed".
-- **The UI tag in `CLIENT_UI_VERSION`** (`build/Dockerfile`) must exist in AVADO-Client-UI. The release
-  build clones it; until it exists, the build fails.
+- **The UI commit or tag in `CLIENT_UI_VERSION`** (`build/Dockerfile`) must exist in AVADO-Client-UI. The
+  release build fetches it; until it exists, the build fails.
 
 ## Testing
 
@@ -109,11 +110,11 @@ Re-installing 1.0 later makes a new backup only if the wallet changed in the mea
 ## Web UI
 
 The UI is the Rocket Pool app of [AVADO-Client-UI](https://github.com/AvadoDServer/AVADO-Client-UI)
-(`yarn build:rocketpool`), built in `build/Dockerfile` from the tag in `CLIENT_UI_VERSION` and served
+(`yarn build:rocketpool`), built in `build/Dockerfile` from the commit or tag in `CLIENT_UI_VERSION` and served
 by the backend (`build/backend`) from `/usr/local/ui`.
 
 Test builds of an unreleased UI: `scripts/stage-local-client-ui.sh /path/to/AVADO-Client-UI`, then
-`docker compose build --build-arg CLIENT_UI_SOURCE=local`. Releases always use the pinned tag.
+`docker compose build --build-arg CLIENT_UI_SOURCE=local`. Releases always use the pinned version.
 
 ## Base images
 

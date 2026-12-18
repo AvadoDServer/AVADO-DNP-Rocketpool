@@ -4,6 +4,8 @@ import { DEFAULT_ALLOWED_HOSTNAMES } from "./host";
 /** Runtime configuration. Everything comes from the environment, with the package defaults. */
 export interface Config {
   port: number;
+  /** The same page with the box's *.my.ava.do certificate (https.ts). 0 = off. */
+  httpsPort: number;
   host: string;
   /** Directory with the built UI (index.html, assets/). */
   uiDir: string;
@@ -60,6 +62,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const dataDir = env.DATA_DIR || "/rocketpool/data";
   return {
     port: num(env.PORT, 80),
+    httpsPort: env.HTTPS_PORT === "0" ? 0 : num(env.HTTPS_PORT, 443),
     host: env.HOST || "0.0.0.0",
     uiDir: env.UI_DIR || "/usr/local/ui",
     snApi: (env.SN_API || "http://127.0.0.1:8280").replace(/\/+$/, ""),
